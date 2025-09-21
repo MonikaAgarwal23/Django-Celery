@@ -1,0 +1,34 @@
+services:
+
+  redis:
+    image: redis:8.0.3-alpine
+
+  django:
+    container_name: django
+    build:
+      context: ./dcelery
+    command: python manage.py runserver 0.0.0.0:8000
+    volumes:
+      - ./dcelery:/usr/src/app/
+    ports:
+      - 8001:8000
+    environment:
+      - DEBUG=1
+      - SECRET_KEY=#q@@kf*8txud*rs+m9u89n498ne8t9cne
+      - ALLOWED_HOSTS=localhost,127.0.0.1
+    depends_on:
+      - redis
+
+  celery:
+    container_name: celery
+    build:
+      context: ./dcelery
+    command: celery --app=dcelery worker -l INFO
+    volumes:
+      - ./dcelery:/usr/src/app/
+    environment:
+      - DEBUG=1
+      - SECRET_KEY=#q@@kf*8txud*rs+m98u9h9y797n97y78y8n
+      - ALLOWED_HOSTS=localhost,127.0.0.1
+    depends_on:
+      - redis
